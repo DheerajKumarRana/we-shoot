@@ -6,10 +6,10 @@ Visitors pick an occasion, see that occasion's work, fill a short form, then unl
 
 ## View it
 
-Open `We Shoot Memories Inquiry.html` in a browser (needs an internet connection for fonts and photos).
+Open `index.html` in a browser (needs an internet connection for fonts and photos).
 
 ## Settings
 
-All settings are at the top of the `<script>` in the HTML file: WhatsApp number, Razorpay link, Google Apps Script URL, coupon, blocked dates, occasions, packages and photos.
+All settings are at the top of the `<script>` in `index.html`: WhatsApp number, Razorpay link, Google Apps Script URL, coupon, blocked dates, occasions, packages and photos.
 
 Sample photos are free Pexels images. Replace them with real work in `PHOTOS`, `HERO_PHOTOS` and `ABOUT_PHOTOS` before going live.
