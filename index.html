@@ -194,10 +194,19 @@ main{position:relative;z-index:1;margin-top:8px;background:#fff;border-radius:28
 /* Step 1: occasions */
 .occ-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
-.steps span{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:13px;transition:background .4s,color .4s}
-.steps span b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;font-weight:600;font-size:12px;transition:background .4s,color .4s}
-.steps span.on{background:var(--brand);color:#fff}
-.steps span.on b{background:var(--accent);color:var(--ink-a)}
+.steps button{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border:0;border-radius:999px;background:var(--soft);color:var(--muted);font-size:13px;line-height:1.2;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .4s,color .4s,transform .2s}
+.steps button:hover{color:var(--brand2)}
+.steps button:active{transform:scale(.96)}
+.steps button b{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff;font-weight:600;font-size:12px;transition:background .4s,color .4s}
+.steps button.on{background:var(--brand);color:#fff}
+.steps button.on b{background:var(--accent);color:var(--ink-a)}
+@media(max-width:640px){
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+  .steps button{justify-content:center;gap:6px;padding:5px 8px 5px 5px;font-size:12px}
+  .steps button b{width:22px;height:22px;font-size:11px}
+}
+.steps .sh{display:none}
+@media(max-width:400px){.steps .lg{display:none}.steps .sh{display:inline}.steps button{padding-right:6px;font-size:11.5px}}
 .grp{display:flex;align-items:center;gap:14px;margin:40px 0 16px;font-size:13px;font-weight:500;color:var(--muted)}
 .grp::after{content:"";flex:1;height:1px;background:var(--line)}
 .prints{list-style:none;margin:0;padding:0;display:grid;gap:16px}
@@ -260,6 +269,9 @@ main{position:relative;z-index:1;margin-top:8px;background:#fff;border-radius:28
 .lock{margin-top:22px;border:1.5px dashed #E2CFD7;border-radius:18px;padding:18px;display:flex;gap:14px;align-items:center}
 .lock .ic{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--brand2);display:grid;place-items:center;flex:none}
 .lock b{font-weight:500}
+.lock.nudge{animation:nudge .6s var(--ease)}
+@keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.lock.nudge,.lock.nudge .ic{border-color:var(--accent);color:var(--accent-d)}
 .fcard{background:var(--soft);border-radius:28px;padding:20px}
 @media(min-width:768px){.fcard{padding:40px}}
 form{display:grid;gap:22px}
@@ -575,7 +587,7 @@ textarea{min-height:96px;resize:vertical}
           <h2 class="h-sec" data-split>What are we celebrating?</h2>
           <p class="lead rv" style="--d:250ms">Tap an occasion to see only that kind of work, then share a few details to open its packages.</p>
         </div>
-        <div class="steps rv" data-rv="fade" style="--d:300ms" id="steps"><span class="on"><b>1</b>Occasion</span><span><b>2</b>Your details</span><span><b>3</b>Packages</span></div>
+        <nav class="steps rv" data-rv="fade" style="--d:300ms" id="steps" aria-label="Booking steps"><button type="button" class="on" data-go="1"><b>1</b>Occasion</button><button type="button" data-go="2"><b>2</b><span class="lg">Your details</span><span class="sh">Details</span></button><button type="button" data-go="3"><b>3</b>Packages</button></nav>
       </div>
       <p class="grp">Most booked</p>
       <ul class="prints big stagger" data-rv="scale" id="bigList"></ul>
@@ -990,6 +1002,15 @@ function renderForm(){
   $("lockTitle").textContent = `${o.name} packages, add-ons and booking`;
 }
 function setStep(n){ [...$("steps").children].forEach((s,i)=>s.classList.toggle("on",i<n)); }
+/* Step tabs: 1 → occasions, 2 → form, 3 → packages (or the form, if they're still locked) */
+$("steps").addEventListener("click", e=>{
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  const n = +b.dataset.go;
+  if (n===3 && st.lead){ $("packages").scrollIntoView({behavior:"smooth"}); return; }
+  if (n===1){ $("pick").scrollIntoView({behavior:"smooth"}); return; }
+  $("inquiry").scrollIntoView({behavior:"smooth"});
+  if (n===3){ const l = $("lockCard"); l.classList.remove("rv","nudge"); setTimeout(()=>l.classList.add("nudge"), 650); setTimeout(()=>l.classList.remove("nudge"), 1400); }
+});
 function pickOcc(id, scroll){
   const o = OCC.find(x=>x.id===id); if (!o) return;
   if (st.occ!==o) st.pkg = null;
